@@ -13,10 +13,21 @@
 | 本局首次合出 Qwen 前 | 75% | 25% | 0% | 0% |
 | 本局首次合出 Qwen 后 | 40% | 30% | 20% | 10% |
 
-首次实际投放或合成一个角色会点亮图鉴，收集进度保存在当前浏览器。重新开局会重置掉落阶段。
+图鉴只记录本局实际投放或合成的角色。查看预告或配方不会点亮头像。确认重开或刷新页面后，九个头像全部变灰；取消重开或暂停会保留本局进度。
 
 ## 本地游玩
 
 下载项目并打开 `index.html` 即可游玩。桌面上可以用左右方向键瞄准、空格投放、P 暂停。
 
-[角色插画来源与许可](assets/avatars/NOTICE.txt) · [字体许可](assets/fonts/OFL.txt)
+## 源码与验证
+
+游戏直接运行仓库根目录的 HTML、CSS 和 JavaScript。物理与掉落规则在 `engine.js`，操作及图鉴在 `game.js`，棋盘绘制在 `renderer.js`，首次合成提示在 `milestones.js`。GitHub Pages 从本仓库的 `main` 根目录发布。
+
+使用 Node.js 可运行以下检查。
+
+```sh
+node tests/engine.cjs
+node tests/drop-rates.cjs
+```
+
+[角色插画来源与许可](ART-CREDITS.md) · [字体许可](assets/fonts/OFL.txt)

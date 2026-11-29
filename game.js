@@ -25,9 +25,7 @@
     get(key) { try { return localStorage.getItem('pixel-arcade.' + key); } catch { return null; } },
     set(key, value) { try { localStorage.setItem('pixel-arcade.' + key, String(value)); } catch {} }
   };
-  const discovered = new Set(characters
-    .filter(c => storage.get('discovered.' + c.id) === '1')
-    .map(c => c.id));
+  const discovered = new Set();
   let best = Math.max(0, Number.parseInt(storage.get('best'), 10) || 0);
   let soundOn = storage.get('sound') !== 'off';
   let audio;
@@ -77,7 +75,7 @@
     });
     const count = $('roster-count');
     count.textContent = discovered.size + '/' + characters.length;
-    count.title = '图鉴已点亮 ' + count.textContent;
+    count.title = '本局图鉴已点亮 ' + count.textContent;
     count.setAttribute('aria-label', count.title);
   }
 
@@ -85,7 +83,6 @@
     const id = characters[level].id;
     if (discovered.has(id)) return;
     discovered.add(id);
-    storage.set('discovered.' + id, '1');
     updateCollection();
   }
 
@@ -151,6 +148,8 @@
   }
   function focusBoard() { board.focus({preventScroll:true}); }
   function startRound() {
+    discovered.clear();
+    updateCollection();
     GameMilestones.reset();
     if (started) engine.reset();
     started = true;
@@ -301,7 +300,7 @@
   panel.addEventListener('click', e => { if (e.target === panel) closeDialog(); });
   $('restart').onclick = () => {
     if (!started || engine.state === 'over' || !engine.bodies.length) { startRound(); return; }
-    openDialog('重新开始？', '<p>本局棋盘和得分将清空，历史最高分会保留。</p>',
+    openDialog('重新开始？', '<p>重新开始会清空本局棋盘、得分和图鉴点亮记录，历史最高分会保留。</p>',
       [{label:'返回'},{label:'重新开始',action:startRound,primary:true}]);
   };
   $('pause').onclick = () => { if (!started) { message('点击开始游戏后即可暂停'); return; } pauseOrResume(); };
@@ -375,14 +374,6 @@
   });
   window.addEventListener('storage', e => {
     if (e.key === 'pixel-arcade.best') { best = Math.max(best, Number.parseInt(e.newValue,10) || 0); updateInfo(); }
-    if (e.key === null || e.key.startsWith('pixel-arcade.discovered.')) {
-      // Separate entries let two tabs discover different characters concurrently.
-      for (const c of characters) {
-        if (storage.get('discovered.' + c.id) === '1') discovered.add(c.id);
-        else discovered.delete(c.id);
-      }
-      updateCollection();
-    }
   });
   function frame(now) {
     const dt = lastFrame ? Math.min(0.12, (now-lastFrame)/1000) : 0;
