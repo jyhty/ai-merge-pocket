@@ -23,6 +23,8 @@
 
 游戏直接运行仓库根目录的 HTML、CSS 和 JavaScript。物理与掉落规则在 `engine.js`，操作及图鉴在 `game.js`，棋盘绘制在 `renderer.js`，首次合成提示在 `milestones.js`。GitHub Pages 从本仓库的 `main` 根目录发布。
 
+九张头像的小图随网页一起加载，高清 WebP 就绪后自动替换。更新 `assets/avatars` 里的头像后，用装有 Pillow 的 Python 运行 `python tools/embed-avatar-previews.py`，即可同步网页内嵌的小图。
+
 使用 Node.js 可运行以下检查。
 
 ```sh

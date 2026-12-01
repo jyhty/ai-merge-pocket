@@ -34,7 +34,8 @@
     const avatar = new Image();
     avatar.className = 'milestone-avatar';
     avatar.alt = character.name;
-    avatar.src = character.imageUrl;
+    if (character.setPortrait) character.setPortrait(avatar);
+    else avatar.src = character.imageUrl;
     const line = document.createElement('p');
     line.textContent = quotes.get(id);
     ribbon.append(avatar, line);

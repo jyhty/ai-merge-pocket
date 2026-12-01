@@ -3,6 +3,46 @@
 
   if (location.hostname.endsWith('.deed.page')) document.documentElement.classList.add('deed-hosted');
 
+  // An already-cached page may predate the embedded previews.
+  const previews = JSON.parse(document.getElementById('avatar-previews')?.textContent || '{}');
+
+  function characterWithPortrait([id, name, tint, rim]) {
+    const imageUrl = 'assets/avatars/' + id + '.webp?v=classic-1';
+    const preview = previews[id];
+    const original = new Image();
+    const originalLoaded = new Promise(resolve => {
+      original.onload = () => resolve(true);
+      original.onerror = () => resolve(false);
+    });
+    original.src = imageUrl;
+
+    function setPortrait(image) {
+      if (image.dataset.avatar === id) return;
+      image.dataset.avatar = id;
+      if (!preview) {
+        image.onerror = null;
+        image.src = imageUrl;
+        return;
+      }
+      // The board and every preview can show the real artwork immediately,
+      // even if the separate WebP request stalls or the decoder rejects it.
+      function showPreview() {
+        image.onerror = null;
+        image.src = preview;
+      }
+      showPreview();
+      originalLoaded.then(loaded => {
+        // The next-piece slot may have switched characters during the request.
+        if (loaded && image.dataset.avatar === id) {
+          image.onerror = showPreview;
+          image.src = original.src;
+        }
+      });
+    }
+
+    return {id, name, tint, rim, imageUrl, setPortrait};
+  }
+
   const characters = [
     ['doubao', '豆包', '#ffe4c8', '#a97858'],
     ['glm', 'GLM', '#ccedeb', '#729d9b'],
@@ -13,7 +53,7 @@
     ['gemini', 'Gemini', '#e4d9ff', '#9474b6'],
     ['claude', 'Claude', '#ffdcc8', '#ae826b'],
     ['gpt', 'ChatGPT', '#d3f1df', '#7da28e']
-  ].map(([id, name, tint, rim]) => ({id, name, tint, rim, imageUrl: 'assets/avatars/' + id + '.webp?v=classic-1'}));
+  ].map(characterWithPortrait);
   const finalLevel = characters.length - 1;
 
   const $ = (id) => document.getElementById(id);
@@ -59,7 +99,7 @@
     setPortraitSize(wrapper, level);
     const image = new Image();
     image.alt = '';
-    image.src = c.imageUrl;
+    c.setPortrait(image);
     wrapper.append(image);
     return wrapper;
   }
@@ -92,7 +132,7 @@
     const next = characters[engine.next];
     $('next-name').textContent = next.name;
     $('next-level').textContent = levelTag(engine.next);
-    $('next-img').src = next.imageUrl;
+    next.setPortrait($('next-img'));
     $('next-portrait').style.setProperty('--tint', next.tint);
     $('next-portrait').style.setProperty('--rim', next.rim);
     setPortraitSize($('next-portrait'), engine.next);

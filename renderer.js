@@ -121,7 +121,8 @@
       this.images = characters.map((character, level) => {
         const image = new Image();
         image.onload = () => { this.stamps[level] = undefined; };
-        image.src = character.imageUrl;
+        if (character.setPortrait) character.setPortrait(image);
+        else image.src = character.imageUrl;
         return image;
       });
       this.samples = samplePile(engine);
